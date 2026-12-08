@@ -90,4 +90,10 @@ async function mulai() {
   }
 }
 
-mulai();
+// Hanya menyalakan server jika file ini dijalankan langsung (npm start).
+// Saat diimpor oleh test, aplikasi cukup diekspor tanpa menyambung ke database.
+if (require.main === module) {
+  mulai();
+}
+
+module.exports = app;
