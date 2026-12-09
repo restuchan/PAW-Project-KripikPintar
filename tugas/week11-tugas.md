@@ -163,8 +163,7 @@ Contoh kondisi yang diuji, baik normal maupun gagal: ID bukan angka tidak menyen
 
 ### Screenshot 1 — Unit Testing
 
-![Screenshot unit testing](screenshots/week11-unit-testing.png)
-
+<img width="960" height="504" alt="image" src="https://github.com/user-attachments/assets/0b21781c-7d6e-4c44-829f-e86b0d47dfe6" />
 ---
 
 ## 7. Integration testing
@@ -189,7 +188,8 @@ Contoh skenario berhasil dan gagal yang tercakup: login benar membuat cookie ses
 
 ### Screenshot 2 — Integration Testing
 
-![Screenshot integration testing](screenshots/week11-integration-testing.png)
+<img width="960" height="504" alt="image" src="https://github.com/user-attachments/assets/bca89f35-2f7f-46bb-b6ea-86a1cabea247" />
+
 
 ---
 
@@ -236,7 +236,8 @@ Bagian yang penting secara bisnis (autentikasi, hak akses, CRUD, guardrail AI, s
 
 ### Screenshot 3 — Code Coverage
 
-![Screenshot code coverage](screenshots/week11-code-coverage.png)
+<img width="960" height="504" alt="image" src="https://github.com/user-attachments/assets/7f9d2f59-9c13-4685-88fa-07a1843e1fa7" />
+<img width="960" height="504" alt="image" src="https://github.com/user-attachments/assets/d62237a9-cda1-494b-9034-f0ea136b83e0" />
 
 ---
 
