@@ -11,6 +11,18 @@ function hapusFile(pathFoto) {
   fs.unlink(path.join(config.uploadDir, path.basename(pathFoto)), () => {});
 }
 
+// Batas atas harus di bawah batas INTEGER PostgreSQL (2.147.483.647) agar tidak berakhir sebagai error 500
+const MAKS_HARGA = 100000000; // Rp 100 juta per kemasan
+const MAKS_STOK = 1000000;
+
+// Hanya menerima bilangan bulat biasa: angka (28000) atau teks digit ("28000").
+// Menolak notasi aneh yang diam-diam dikonversi JavaScript: "1e3", "0x10", [1000], true, 1e30.
+function angkaBulat(nilai) {
+  if (typeof nilai === 'number') return Number.isSafeInteger(nilai) && nilai >= 0 ? nilai : NaN;
+  if (typeof nilai === 'string' && /^\d{1,15}$/.test(nilai.trim())) return Number(nilai.trim());
+  return NaN;
+}
+
 const teksOpsional = (v) => {
   if (v === undefined) return undefined;
   const t = String(v).trim();
@@ -22,21 +34,24 @@ function validasi(body, wajib) {
   const data = {};
 
   if (wajib || body.nama !== undefined) {
+    if (body.nama !== undefined && typeof body.nama !== 'string') return { pesan: 'Nama produk harus berupa teks' };
     const nama = String(body.nama || '').trim();
     if (!nama) return { pesan: 'Nama produk belum diisi' };
     if (nama.length > 120) return { pesan: 'Nama produk maksimal 120 karakter' };
     data.nama = nama;
   }
   if (wajib || body.harga !== undefined) {
-    const harga = Number(String(body.harga ?? '').trim());
-    if (String(body.harga ?? '').trim() === '') return { pesan: 'Harga belum diisi' };
-    if (!Number.isInteger(harga) || harga < 0) return { pesan: 'Harga harus berupa angka bulat 0 atau lebih' };
+    if (body.harga === undefined || body.harga === null || String(body.harga).trim() === '') return { pesan: 'Harga belum diisi' };
+    const harga = angkaBulat(body.harga);
+    if (Number.isNaN(harga)) return { pesan: 'Harga harus berupa angka bulat 0 atau lebih' };
+    if (harga > MAKS_HARGA) return { pesan: 'Harga maksimal Rp 100.000.000' };
     data.harga = harga;
   }
   if (body.stok !== undefined || wajib) {
-    const mentah = String(body.stok ?? '0').trim() || '0';
-    const stok = Number(mentah);
-    if (!Number.isInteger(stok) || stok < 0) return { pesan: 'Stok harus berupa angka bulat 0 atau lebih' };
+    const kosong = body.stok === null || (typeof body.stok === 'string' && body.stok.trim() === '');
+    const stok = kosong ? 0 : angkaBulat(body.stok ?? 0);
+    if (Number.isNaN(stok)) return { pesan: 'Stok harus berupa angka bulat 0 atau lebih' };
+    if (stok > MAKS_STOK) return { pesan: 'Stok maksimal 1.000.000' };
     data.stok = stok;
   }
   for (const kolom of ['kategori', 'deskripsi', 'keunggulan', 'targetPembeli']) {
