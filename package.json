@@ -11,7 +11,8 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "telegram:chatid": "node scripts/getTelegramChatId.js"
   },
   "author": "Restu Chandra Fitrianto",
   "dependencies": {
