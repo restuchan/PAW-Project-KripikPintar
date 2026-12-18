@@ -3,12 +3,15 @@ const apiController = require('../controllers/apiController');
 const produkController = require('../controllers/produkController');
 const captionController = require('../controllers/captionController');
 const chatRoutes = require('./chat');
+const orderController = require('../controllers/orderController');
 const { wajibLogin, wajibPemilik } = require('../middlewares/authMiddleware');
 const { unggahFoto } = require('../middlewares/uploadMiddleware');
 
 const router = express.Router();
 
 router.get('/status', apiController.status);
+
+router.post('/checkout', wajibLogin, orderController.checkout);
 
 // CRUD produk (membaca terbuka, mengubah data khusus pemilik)
 router.get('/produk', produkController.daftar);

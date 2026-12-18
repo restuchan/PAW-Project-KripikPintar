@@ -189,24 +189,38 @@
     coAlamat.focus();
   }
 
-  function kirimWa(e) {
+  async function kirimWa(e) {
     e.preventDefault();
     if (tombolWa.disabled) return;
-    const pesan = [
-      'Halo, saya ingin memesan kripik dari KripikPintar:',
-      '',
-      ringkasanTeks().join('\n'),
-      '',
-      'Subtotal: ' + rupiah(total()) + ' (belum termasuk ongkir)',
-      '',
-      'Nama: ' + coNama.value.trim(),
-      'Alamat: ' + coAlamat.value.trim(),
-    ];
-    if (coCatatan.value.trim()) pesan.push('Catatan: ' + coCatatan.value.trim());
-    pesan.push('', 'Mohon konfirmasi ketersediaan stok, ongkir, dan cara pembayarannya. Terima kasih!');
 
-    window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(pesan.join('\n')), '_blank', 'noopener');
-    window.tampilToast('WhatsApp dibuka. Kirim pesannya ke penjual.');
+    // Buka tab lebih awal agar tidak diblokir browser setelah request API selesai.
+    const tabWa = window.open('about:blank', '_blank');
+    tombolWa.disabled = true;
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nama: coNama.value.trim(),
+          alamat: coAlamat.value.trim(),
+          catatan: coCatatan.value.trim(),
+          items: item.map(function (i) { return { id: i.id, qty: i.qty }; }),
+        }),
+      });
+      const hasil = await response.json();
+      if (!response.ok || !hasil.sukses) throw new Error(hasil.pesan || 'Checkout gagal diproses.');
+      if (tabWa) tabWa.location.href = hasil.whatsappUrl;
+      window.tampilToast('Pesanan ' + hasil.data.kode + ' dicatat. Lanjutkan konfirmasi di WhatsApp.');
+      item = [];
+      simpan();
+      gambar();
+      tampilkanLangkah('keranjang');
+    } catch (error) {
+      if (tabWa) tabWa.close();
+      window.tampilToast(error.message, 'galat');
+    } finally {
+      periksaCheckout();
+    }
   }
 
   // ----- Pasang event -----

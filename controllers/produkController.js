@@ -5,6 +5,9 @@ const config = require('../config');
 const Produk = require('../models/produkModel');
 const { bungkus, idValid } = require('../utils/http');
 
+const { notifikasiAdmin, escapeHtml } =
+  require('../services/telegram.service');
+
 // Menghapus file foto lama dari folder uploads (aman jika file tidak ada)
 function hapusFile(pathFoto) {
   if (!pathFoto || !pathFoto.startsWith('/uploads/')) return;
@@ -79,17 +82,35 @@ exports.detail = bungkus(async (req, res) => {
 // POST /api/produk
 exports.tambah = bungkus(async (req, res) => {
   const { data, pesan } = validasi(req.body, true);
+
   if (pesan) {
     if (req.file) hapusFile('/uploads/' + req.file.filename);
     return res.status(400).json({ sukses: false, pesan });
   }
+
   data.userId = req.session.user.id;
-  if (req.file) data.foto = '/uploads/' + req.file.filename;
+
+  if (req.file) {
+    data.foto = '/uploads/' + req.file.filename;
+  }
 
   const baru = await Produk.tambah(data);
-  res.status(201).json({ sukses: true, pesan: 'Produk berhasil ditambahkan', data: baru });
-});
 
+  // Kirim notifikasi Telegram setelah produk berhasil disimpan
+  await notifikasiAdmin(
+    `🆕 <b>PRODUK BARU DITAMBAHKAN</b>\n\n` +
+    `Nama Produk: ${escapeHtml(baru.nama)}\n` +
+    `Harga: Rp${Number(baru.harga).toLocaleString('id-ID')}\n` +
+    `Stok: ${baru.stok}\n` +
+    `Status: Berhasil ditambahkan`
+  );
+
+  res.status(201).json({
+    sukses: true,
+    pesan: 'Produk berhasil ditambahkan',
+    data: baru
+  });
+}); // INI PENUTUP YANG TADI KURANG
 // PUT /api/produk/:id
 exports.ubah = bungkus(async (req, res) => {
   const id = idValid(req.params.id);
