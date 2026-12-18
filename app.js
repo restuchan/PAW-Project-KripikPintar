@@ -83,6 +83,7 @@ async function mulai() {
 
     app.listen(config.port, () => {
       console.log(`Server jalan di http://localhost:${config.port}`);
+      require('./bot/telegramBot').mulaiPolling();
     });
   } catch (err) {
     console.error('Gagal memulai aplikasi:', jelaskanError(err));
